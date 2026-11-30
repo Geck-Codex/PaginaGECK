@@ -12,8 +12,8 @@
  * ── LO QUE NO SE PROMETE ──
  * La app NO esta publicada para todo el publico. Es BETA, no alfa: abrio el
  * 13 de noviembre de 2026. Android por prueba cerrada de Google Play e iPhone
- * por TestFlight, las dos solo por invitacion (usuario, 2026-11-30). Quedan
- * lugares en la primera tanda de 40. La accion es apartar lugar.
+ * por TestFlight, las dos por invitacion. Abierta a todos, sin limite de
+ * lugares, pero primero se registran (usuario, 2026-11-30). La accion es registrarse.
  * SIN PRECIO y SIN CIFRAS de uso, a proposito.
  *
  * ── DISEÑO ──
@@ -182,8 +182,8 @@ const hato = [
 
 const faq = [
   { q: '¿Necesito internet para usar Ganova?', a: 'No. Todo se captura y se consulta en el teléfono sin señal. Cuando vuelves a tener internet, lo que capturaste se sube solo y le llega al resto del rancho.' },
-  { q: '¿Funciona en iPhone?', a: 'Sí. La beta ya está abierta en Android y en iPhone. En iPhone se instala con TestFlight, la app de pruebas de Apple: si entras, te llega la invitación a tu correo.' },
-  { q: '¿Cuándo sale?', a: 'La beta ya está abierta y todavía hay lugares en la primera tanda de 40. Te registras, revisamos tu registro y te mandamos la invitación para instalarla. Si se llenan, quedas apuntado para la siguiente.' },
+  { q: '¿Funciona en iPhone?', a: 'Sí. La beta ya está abierta en Android y en iPhone. En iPhone se instala con TestFlight, la app de pruebas de Apple: después de registrarte, te llega la invitación a tu correo.' },
+  { q: '¿Cuándo sale?', a: 'La beta ya está abierta para todos. Solo tienes que registrarte: revisamos tu registro y te mandamos la invitación para instalarla.' },
   { q: '¿Me sirve si no soy de Chihuahua?', a: 'Ganova está hecha en Chihuahua: habla como se habla en los ranchos del norte, sus avisos del clima están pensados para la seca y las heladas, y lleva la UPP de tu rancho. De un estado a otro cambian muchas cosas, así que si eres de otro lado apúntate igual y dinos de dónde eres: con eso sabemos qué ajustar.' },
   { q: '¿Mis vaqueros necesitan hacer cuenta?', a: 'No. Les mandas un código por WhatsApp y entran con él. Tú decides quién está en el rancho y lo puedes sacar cuando quieras.' },
 ];
@@ -302,7 +302,7 @@ const faq = [
           </div>
           <p class="gn-hero__estado gn-hero__sube" style="--d:760ms">
             <span class="gn-hero__punto" aria-hidden="true"></span>
-            Beta abierta en Android y iPhone. Quedan lugares.
+            Beta abierta para todos en Android y iPhone.
           </p>
         </div>
 
@@ -541,10 +541,9 @@ const faq = [
           <div>
             <h2 class="gn-monte__h2">Entra a la beta</h2>
             <p>
-              La beta ya está abierta en Android y en iPhone, y todavía hay lugares en la
-              primera tanda de 40. Si tienes ganado y quieres usarla antes que nadie, y decirnos
-              qué le falta, déjanos tus datos: revisamos tu registro y te mandamos la invitación
-              para instalarla. Si se llenan, quedas apuntado para la siguiente tanda.
+              La beta ya está abierta para todos, en Android y en iPhone. Si tienes ganado y
+              quieres usarla antes que nadie, y decirnos qué le falta, déjanos tus datos:
+              revisamos tu registro y te mandamos la invitación para instalarla.
             </p>
 
             <form class="gn-reg" id="gn-reg" data-endpoint={REGISTRO_BETA} data-wa={BUSINESS.whatsapp} novalidate>
@@ -657,13 +656,13 @@ const faq = [
               )}
 
               <p class="gn-reg__aviso gn-reg__ancho">
-                <span data-aviso-estado>Antes de apartar tu lugar te pedimos permiso para usar tus datos.</span>
+                <span data-aviso-estado>Antes de registrarte te pedimos permiso para usar tus datos.</span>
                 <button class="gn-reg__leer" type="button" data-abrir-aviso>Leer el aviso de privacidad</button>
               </p>
 
               <div class="gn-reg__ancho">
                 <span class="gn-monte__cta">
-                  <button class="gn-btn gn-btn--arete" type="submit" data-magnet>Apartar mi lugar</button>
+                  <button class="gn-btn gn-btn--arete" type="submit" data-magnet>Registrarme</button>
                   <span class="gn-monte__colgado" aria-hidden="true"><span class="gn-arete"><Arete num="BETA" linea="13 11 2026" /></span></span>
                 </span>
               </div>
@@ -677,7 +676,7 @@ const faq = [
                 patrimonial (art. 7). */}
             <dialog class="gn-aviso" id="gn-aviso" aria-labelledby="gn-aviso-titulo">
               <form class="gn-aviso__in" method="dialog">
-                <h2 class="gn-aviso__h2" id="gn-aviso-titulo" tabindex="-1" autofocus>Antes de apartar tu lugar</h2>
+                <h2 class="gn-aviso__h2" id="gn-aviso-titulo" tabindex="-1" autofocus>Antes de registrarte</h2>
                 <p class="gn-aviso__lead">Te decimos qué datos te vamos a pedir y para qué. Es corto.</p>
 
                 <h3>Quién los cuida</h3>
@@ -696,7 +695,7 @@ const faq = [
 
                 <h3>Para qué</h3>
                 <ul>
-                  <li>Escoger los ranchos que entran a la beta (40 lugares en la primera tanda) y, si se llenan, invitarte a la siguiente.</li>
+                  <li>Revisar tu registro para darte acceso a la beta.</li>
                   <li>Mandarte la invitación y los avisos de la beta por correo o WhatsApp.</li>
                   <li>Preguntarte cómo te va con la app y usar lo que nos digas para seguir mejorando Ganova.</li>
                 </ul>

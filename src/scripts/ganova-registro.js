@@ -1,5 +1,5 @@
 /**
- * ganova-registro.js — el formulario para apartar lugar en la beta de Ganova.
+ * ganova-registro.js — el formulario de registro a la beta de Ganova.
  *
  * Al enviar, arma el registro en el formato de docs/registro-beta/registro.schema.json
  * y lo manda al intermediario `registro-beta` (Edge Function del Supabase de
@@ -304,7 +304,7 @@ if (form instanceof HTMLFormElement) {
     // La trampa: un bot la llena, una persona ni la ve. Se hace como que salio.
     const trampa = form.elements.namedItem('sitio_web');
     if (trampa instanceof HTMLInputElement && trampa.value) {
-      decir('¡Listo! Ya tienes tu lugar apartado.');
+      decir('¡Listo! Recibimos tu registro. Lo revisamos y te mandamos la invitación para instalarla.');
       return;
     }
 
@@ -348,7 +348,7 @@ if (form instanceof HTMLFormElement) {
     if (!endpoint) {
       marcar('whatsapp');
       abrirWa(r);
-      decir('Se abrió WhatsApp con tus datos. Nomás dale enviar y te apartamos lugar.');
+      decir('Se abrió WhatsApp con tus datos. Nomás dale enviar y te registramos.');
       return;
     }
 
@@ -378,7 +378,7 @@ if (form instanceof HTMLFormElement) {
         ajustarPais();
         window.turnstile?.reset?.();
         envioId = nuevoId();
-        decir('¡Listo! Ya tienes tu lugar apartado. Te escribimos antes del 13 de noviembre.');
+        decir('¡Listo! Recibimos tu registro. Lo revisamos y te mandamos la invitación para instalarla por WhatsApp o correo.');
         return;
       }
 

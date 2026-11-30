@@ -378,7 +378,7 @@ if (form instanceof HTMLFormElement) {
         ajustarPais();
         window.turnstile?.reset?.();
         envioId = nuevoId();
-        decir('¡Listo! Ya tienes tu lugar apartado. Te escribimos antes del 13 de noviembre.');
+        decir('¡Listo! Recibimos tu registro. Lo revisamos y, si entras a la beta, te mandamos la invitación para instalarla por WhatsApp o correo.');
         return;
       }
 

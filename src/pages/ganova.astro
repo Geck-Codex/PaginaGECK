@@ -10,9 +10,10 @@
  * carpeta. `pantalla-inicio.webp` sigue siendo un cuadro del video.
  *
  * ── LO QUE NO SE PROMETE ──
- * La app NO esta publicada. Es BETA, no alfa (usuario, 2026-10-17): abre el
- * 13 de noviembre de 2026 en Android, que es seguro; iPhone se busca para la
- * misma fecha pero NO se promete. La accion es apartar lugar por WhatsApp.
+ * La app NO esta publicada para todo el publico. Es BETA, no alfa: abrio el
+ * 13 de noviembre de 2026. Android por prueba cerrada de Google Play e iPhone
+ * por TestFlight, las dos solo por invitacion (usuario, 2026-11-30). Quedan
+ * lugares en la primera tanda de 40. La accion es apartar lugar.
  * SIN PRECIO y SIN CIFRAS de uso, a proposito.
  *
  * ── DISEÑO ──
@@ -181,8 +182,8 @@ const hato = [
 
 const faq = [
   { q: '¿Necesito internet para usar Ganova?', a: 'No. Todo se captura y se consulta en el teléfono sin señal. Cuando vuelves a tener internet, lo que capturaste se sube solo y le llega al resto del rancho.' },
-  { q: '¿Funciona en iPhone?', a: 'Android sale primero, el 13 de noviembre. La versión para iPhone está en camino y queremos que salga lo antes posible.' },
-  { q: '¿Cuándo sale?', a: 'La beta abre el 13 de noviembre en Android, con 40 lugares en la primera tanda. Si se llenan, quedas apuntado para la siguiente.' },
+  { q: '¿Funciona en iPhone?', a: 'Sí. La beta ya está abierta en Android y en iPhone. En iPhone se instala con TestFlight, la app de pruebas de Apple: si entras, te llega la invitación a tu correo.' },
+  { q: '¿Cuándo sale?', a: 'La beta ya está abierta y todavía hay lugares en la primera tanda de 40. Te registras, revisamos tu registro y te mandamos la invitación para instalarla. Si se llenan, quedas apuntado para la siguiente.' },
   { q: '¿Me sirve si no soy de Chihuahua?', a: 'Ganova está hecha en Chihuahua: habla como se habla en los ranchos del norte, sus avisos del clima están pensados para la seca y las heladas, y lleva la UPP de tu rancho. De un estado a otro cambian muchas cosas, así que si eres de otro lado apúntate igual y dinos de dónde eres: con eso sabemos qué ajustar.' },
   { q: '¿Mis vaqueros necesitan hacer cuenta?', a: 'No. Les mandas un código por WhatsApp y entran con él. Tú decides quién está en el rancho y lo puedes sacar cuando quieras.' },
 ];
@@ -190,7 +191,7 @@ const faq = [
 
 <Layout
   title="Ganova — App para Ranchos Ganaderos del Norte de México | Geck Codex"
-  description="Tu rancho completo en el teléfono: ganado con arete y foto, partos, salud, dinero, obras y dieta. Funciona sin señal en el corral. Beta el 13 de noviembre en Android."
+  description="Tu rancho completo en el teléfono: ganado con arete y foto, partos, salud, dinero, obras y dieta. Funciona sin señal en el corral. Beta abierta en Android y iPhone."
   ogTitle="Ganova — tu rancho completo, en el bolsillo"
   ogDescription="Ganado, partos, dinero y pendientes del rancho en el teléfono, y funciona sin señal. Hecha en el rancho por Geck Codex."
   image={`${SITE_URL}/assets/image/ganova/og-ganova.jpg`}
@@ -301,7 +302,7 @@ const faq = [
           </div>
           <p class="gn-hero__estado gn-hero__sube" style="--d:760ms">
             <span class="gn-hero__punto" aria-hidden="true"></span>
-            En desarrollo. La beta abre el 13 de noviembre en Android.
+            Beta abierta en Android y iPhone. Quedan lugares.
           </p>
         </div>
 
@@ -540,10 +541,10 @@ const faq = [
           <div>
             <h2 class="gn-monte__h2">Entra a la beta</h2>
             <p>
-              El 13 de noviembre abrimos la beta, primero en Android, con 40 lugares en la
-              primera tanda. Si tienes ganado y quieres usarla antes que nadie, y decirnos qué
-              le falta, déjanos tus datos y te apartamos lugar. Si se llenan, quedas apuntado
-              para la siguiente tanda.
+              La beta ya está abierta en Android y en iPhone, y todavía hay lugares en la
+              primera tanda de 40. Si tienes ganado y quieres usarla antes que nadie, y decirnos
+              qué le falta, déjanos tus datos: revisamos tu registro y te mandamos la invitación
+              para instalarla. Si se llenan, quedas apuntado para la siguiente tanda.
             </p>
 
             <form class="gn-reg" id="gn-reg" data-endpoint={REGISTRO_BETA} data-wa={BUSINESS.whatsapp} novalidate>

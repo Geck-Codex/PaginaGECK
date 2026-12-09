@@ -158,7 +158,7 @@ export const translations = {
       careLabel: 'Atención al cliente',
       founderRole: 'Socio fundador',
       more: (n) => `y ${n} más`,
-      roles: { ventas: 'Cuasi fundador', admin: 'Operaciones' },
+      roles: { ventas: 'Cofundador', admin: 'Operaciones' },
       photoAlt: (name) => `${name}, del equipo de Geck Codex`,
     },
     aboutTeaser: {
@@ -694,7 +694,7 @@ export const translations = {
       careLabel: 'Client care',
       founderRole: 'Founding partner',
       more: (n) => `and ${n} more`,
-      roles: { ventas: 'Quasi-founder', admin: 'Operations' },
+      roles: { ventas: 'Co-founder', admin: 'Operations' },
       photoAlt: (name) => `${name}, from the Geck Codex team`,
     },
     aboutTeaser: {
@@ -1228,7 +1228,7 @@ export const translations = {
       careLabel: 'Atendimento ao cliente',
       founderRole: 'Sócio fundador',
       more: (n) => `e mais ${n}`,
-      roles: { ventas: 'Quase fundador', admin: 'Operações' },
+      roles: { ventas: 'Cofundador', admin: 'Operações' },
       photoAlt: (name) => `${name}, do time da Geck Codex`,
     },
     aboutTeaser: {

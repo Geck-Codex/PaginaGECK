@@ -30,13 +30,13 @@ export interface PageMeta {
 export const PAGE_META: Record<PageKey, Record<Locale, PageMeta>> = {
   home: {
     es: {
-      title: 'Desarrollo Web, Apps Móviles e IA en Chihuahua | Geck Codex',
+      title: 'Geck Codex | Tecnología para todos, desde Chihuahua',
       description:
-        'Desarrollo de software en Chihuahua: sitios web, apps móviles, IA y e-commerce a la medida para la capital, Ciudad Juárez y todo México. Cotiza sin costo.',
-      ogTitle: 'Desarrollo web, apps e IA — Chihuahua y Ciudad Juárez',
+        'Páginas, asistentes y sistemas hechos a la medida de tu negocio, desde Chihuahua para todo México. Cuéntanos tu caso por WhatsApp.',
+      ogTitle: 'Geck Codex: que la tecnología deje de ser de unos pocos',
       ogDescription:
-        'Software a la medida para empresas de México y Estados Unidos. Cotización sin costo y respuesta en menos de 24 horas.',
-      h1: 'Geck Codex — Desarrollo web, apps móviles e inteligencia artificial en Chihuahua, Ciudad Juárez y todo México',
+        'Páginas, asistentes y sistemas a la medida de tu negocio. Cuéntanos tu caso y te respondemos en menos de 48 horas.',
+      h1: 'Que la tecnología deje de ser de unos pocos. Hasta el último rincón.',
     },
     en: {
       title: 'Web Development, Mobile Apps & AI in Mexico | Geck Codex',

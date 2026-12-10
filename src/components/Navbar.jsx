@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { Menu, X, Briefcase, Info, BookOpen, Mail, Layers, ArrowUpRight } from "lucide-react";
+import { Menu, X, Briefcase, Info, BookOpen, Mail, Layers, ArrowUpRight, Sun, Moon } from "lucide-react";
 import { FLAGS } from "./Flags.jsx";
 import { translations as allTranslations } from "../i18n/translations";
 import { localizedPath, resolvePath, DEFAULT_LOCALE } from "../i18n/routes";
@@ -58,6 +58,16 @@ export default function GeckNavbar({ lang, pageKey }) {
   const menuBtnRef = useRef(null);
   const closeTimerRef = useRef(null);
 
+  /* ── Isla viva (escritorio) ──
+     Una pastilla central "Menú" que se ensancha y muestra los enlaces; un
+     deslizador dorado sigue al enlace bajo el cursor. En móvil no existe: ahí
+     sigue el menú a pantalla completa de siempre. */
+  const [islandOpen, setIslandOpen] = useState(false);
+  const [islandWidth, setIslandWidth] = useState(null);
+  const [slider, setSlider] = useState({ left: 0, width: 0, show: false });
+  const islandRef = useRef(null);
+  const islandLinksRef = useRef(null);
+
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 860px)');
     const sync = () => setIsMobile(mq.matches);
@@ -73,6 +83,7 @@ export default function GeckNavbar({ lang, pageKey }) {
     const handleScroll = () => {
       const current = window.scrollY;
       setAtTop(current < 10);
+      setIslandOpen(false);
       if (current < 10) setNavVisible(true);
       else if (current > lastScrollYRef.current && current > 100) setNavVisible(false);
       else if (current < lastScrollYRef.current) setNavVisible(true);
@@ -81,6 +92,33 @@ export default function GeckNavbar({ lang, pageKey }) {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Mide los enlaces al abrir para que la isla se ensanche justo lo necesario.
+  useLayoutEffect(() => {
+    if (islandOpen && islandLinksRef.current) {
+      setIslandWidth(islandLinksRef.current.scrollWidth + 12);
+    }
+  }, [islandOpen, language]);
+
+  // Se cierra con Escape o al tocar fuera.
+  useEffect(() => {
+    if (!islandOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setIslandOpen(false); };
+    const onDown = (e) => {
+      if (islandRef.current && !islandRef.current.contains(e.target)) setIslandOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [islandOpen]);
+
+  const moveSlider = (e) => {
+    const a = e.currentTarget;
+    setSlider({ left: a.offsetLeft, width: a.offsetWidth, show: true });
+  };
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "unset";
@@ -215,6 +253,78 @@ export default function GeckNavbar({ lang, pageKey }) {
         :root { --navy-deep: #061327; }
         * { box-sizing: border-box; }
 
+
+        /* ── Isla viva (escritorio) ── */
+        .isl {
+          position: absolute; left: 50%; top: 1.4rem; transform: translateX(-50%);
+          height: 3.9rem; width: 12rem; border-radius: 999px;
+          background: rgba(20,20,19,0.55);
+          backdrop-filter: blur(16px) saturate(160%);
+          -webkit-backdrop-filter: blur(16px) saturate(160%);
+          border: 1px solid rgba(195,173,133,0.28);
+          overflow: hidden; pointer-events: auto;
+          transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        :root[data-theme="light"] .isl { background: rgba(255,255,255,0.72); border-color: rgba(111,91,51,0.28); }
+        .isl-head {
+          position: absolute; inset: 0; display: flex; align-items: center;
+          justify-content: space-between; padding: 0 0.6rem 0 1.5rem;
+          font-family: var(--font-display); font-weight: 600; font-size: 1.5rem;
+          color: var(--text); background: none; border: 0; cursor: pointer; width: 100%;
+          transition: opacity 0.25s;
+        }
+        .isl-dot {
+          width: 2.7rem; height: 2.7rem; border-radius: 50%;
+          background: var(--accent); color: var(--navy-dark);
+          display: grid; place-items: center;
+        }
+        .isl-links {
+          position: absolute; left: 0.45rem; top: 0.45rem; display: flex; gap: 0.3rem;
+          white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .isl.is-open .isl-links { opacity: 1; pointer-events: auto; transition-delay: 0.2s; }
+        .isl.is-open .isl-head { opacity: 0; pointer-events: none; }
+        .isl-links a {
+          position: relative; z-index: 1; padding: 0.7rem 1.05rem; border-radius: 999px;
+          font-size: 1.35rem; font-weight: 500; color: var(--text-muted);
+          text-decoration: none; transition: color 0.25s;
+        }
+        .isl-links a:hover, .isl-links a.act { color: #17202f; }
+        .isl-slider {
+          position: absolute; z-index: 0; top: 0.45rem; height: 2.9rem; border-radius: 999px;
+          background: var(--accent);
+          transition: left 0.35s cubic-bezier(0.2,0.8,0.2,1), width 0.35s cubic-bezier(0.2,0.8,0.2,1), opacity 0.2s;
+        }
+        .nav-right { display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; }
+        .nav-lang { display: flex; gap: 0.2rem; font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; letter-spacing: 0.08em; }
+        .nav-lang a {
+          padding: 0.55rem 0.6rem; border-radius: 999px; color: var(--text-muted);
+          border: 1px solid transparent; text-decoration: none; transition: color 0.25s, border-color 0.25s;
+        }
+        .nav-lang a:hover { color: var(--text); }
+        .nav-lang a[aria-current="true"] { color: var(--accent-text); border-color: rgba(195,173,133,0.4); }
+        .nav-theme {
+          width: 3.6rem; height: 3.6rem; border-radius: 50%; display: grid; place-items: center;
+          border: 1px solid var(--border-strong); background: transparent; color: var(--text-muted);
+          cursor: pointer; transition: color 0.25s, transform 0.35s;
+        }
+        .nav-theme:hover { color: var(--text); transform: rotate(20deg); }
+        .nav-logo-mark { display: block; height: 4.4rem; width: auto; }
+        .nav-cta {
+          display: inline-flex; align-items: center; height: 3.9rem; box-sizing: border-box;
+          padding: 0 1.8rem; border-radius: 999px; background: var(--accent); color: #17202f;
+          font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; text-decoration: none;
+          transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+        }
+        .nav-cta:hover { transform: translateY(-2px); }
+        /* Escritorio: isla + idioma/tema/contacto. Móvil: píldoras + menú completo. */
+        .nav-desktop { display: flex; }
+        .nav-mobile { display: none; }
+        @media (max-width: 860px) {
+          .nav-desktop, .isl { display: none; }
+          .nav-mobile { display: flex; }
+        }
+
         /* ── Pills (Contacto / Menú) ── */
         /* ── Logo en texto: Geck Codex ── */
         .nav-logo-text {
@@ -252,10 +362,14 @@ export default function GeckNavbar({ lang, pageKey }) {
         }
 
         .nav-pill-menu {
-          color: var(--on-accent);
-          background: var(--accent);
-          border: 1px solid var(--border);
+          color: var(--text);
+          background: rgba(20,20,19,0.55);
+          border: 1px solid rgba(195,173,133,0.28);
+          height: 3.9rem; box-sizing: border-box;
+          padding: 0 0.6rem 0 1.5rem;
+          font-family: var(--font-display); font-weight: 600; font-size: 1.5rem;
         }
+        :root[data-theme="light"] .nav-pill-menu { background: rgba(255,255,255,0.72); border-color: rgba(111,91,51,0.28); }
         .nav-pill-menu:hover {
           transform: translateY(-3px);
         }
@@ -290,8 +404,9 @@ export default function GeckNavbar({ lang, pageKey }) {
         }
         /* Menú (dorado): círculo navy con icono dorado */
         .nav-pill-menu .nav-pill-icon {
-          background: var(--navy-dark);
-          color: var(--accent);
+          background: var(--accent);
+          color: var(--navy-dark);
+          width: 2.7rem; height: 2.7rem;
         }
 
         /* ── Carrusel vertical del texto del botón Menú ── */
@@ -688,8 +803,7 @@ export default function GeckNavbar({ lang, pageKey }) {
         }
         @media (max-width: 768px) {
           .nav-logo-text { font-size: 2.1rem; }
-          .nav-pill { padding: 0.4rem 0.5rem 0.4rem 1.5rem; font-size: 1.2rem; }
-          .nav-pill-icon { width: 2.7rem; height: 2.7rem; }
+          .nav-pill { font-size: 1.35rem; }
         }
         @media (max-width: 480px) {
           .nav-row { padding: 0.85rem 1.1rem !important; }
@@ -745,8 +859,71 @@ export default function GeckNavbar({ lang, pageKey }) {
             </span>
           </a>
 
-          {/* Secciones Contacto + Menú — con contenedor visible y bordes redondeados */}
-          <div className="nav-actions" style={{ display: "flex", alignItems: "center", pointerEvents: "auto" }}>
+          {/* ESCRITORIO: isla viva al centro + idioma, tema y Contacto a la derecha */}
+          <nav
+            ref={islandRef}
+            className={`isl ${islandOpen ? "is-open" : ""}`}
+            style={islandOpen && islandWidth ? { width: islandWidth } : undefined}
+            aria-label={t.menu}
+            onMouseLeave={() => setSlider((v) => ({ ...v, show: false }))}
+          >
+            <button
+              type="button"
+              className="isl-head"
+              onClick={() => setIslandOpen(true)}
+              aria-expanded={islandOpen}
+              aria-label={t.menu}
+            >
+              <span>{t.menu}</span>
+              <span className="isl-dot"><Menu size={20} /></span>
+            </button>
+            <span
+              className="isl-slider"
+              style={{ left: slider.left, width: slider.width, opacity: slider.show ? 1 : 0 }}
+              aria-hidden="true"
+            />
+            <div className="isl-links" ref={islandLinksRef}>
+              {navLinks.filter((l) => l.key !== "contact").map(({ key, href }) => (
+                <a
+                  key={key}
+                  href={href}
+                  className={pageKey === key ? "act" : undefined}
+                  onMouseEnter={moveSlider}
+                  onFocus={moveSlider}
+                  tabIndex={islandOpen ? 0 : -1}
+                >
+                  {t[key]}
+                </a>
+              ))}
+            </div>
+          </nav>
+
+          <div className="nav-right nav-desktop">
+            <div className="nav-lang">
+              {languageOptions.map((opt) => (
+                <a
+                  key={opt.code}
+                  href={languageHref(opt.code)}
+                  aria-label={opt.label}
+                  aria-current={language === opt.code ? "true" : undefined}
+                >
+                  {opt.code.toUpperCase()}
+                </a>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="nav-theme"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t.themeLight : t.themeDark}
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <a href={localizedPath("contact", language)} className="nav-cta">{t.contact}</a>
+          </div>
+
+          {/* MÓVIL: Contacto + Menú, con el menú a pantalla completa */}
+          <div className="nav-actions nav-mobile" style={{ alignItems: "center", pointerEvents: "auto" }}>
             <a href={localizedPath("contact", language)} className="nav-pill nav-pill-contact">
               <span className="nav-pill-text">{t.contact}</span>
               <span className="nav-pill-icon"><Mail size={20} /></span>
@@ -835,7 +1012,7 @@ export default function GeckNavbar({ lang, pageKey }) {
                 </div>
               </div>
 
-              <div className="mr-control">
+              <div className="mr-control mr-theme">
                 <span className="mr-control__label">{t.theme}</span>
                 {/* La etiqueta dice a dónde te lleva pulsar, no en dónde
                     estás: es lo único accionable del control y en un lector

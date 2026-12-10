@@ -477,13 +477,13 @@ export default function CapaAnuncio({ lang = 'es' }) {
       <button
         ref={tarjetaRef}
         type="button"
-        className={`gc-ad-card${encogida ? ' is-small' : ''}${abierta ? ' is-hidden' : ''}`}
+        className={`gc-ad-card${encogida || angosta ? ' is-small' : ''}${abierta ? ' is-hidden' : ''}`}
         onClick={() => abrir('tarjeta')}
         aria-haspopup="dialog"
         aria-expanded={abierta}
         aria-controls={dialogoId}
       >
-        {encogida ? (
+        {encogida || angosta ? (
           <>
             <IconoRadar />
             <b>{anuncio.titulo}</b>
@@ -986,10 +986,14 @@ export default function CapaAnuncio({ lang = 'es' }) {
               miniatura junto al titulo ─────────────────────────────────── */
         @media (max-width: 700px) {
           .gc-ad-card {
-            left: 1rem;
-            bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-            width: 214px;
+            left: .75rem;
+            bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+            width: auto;
+            opacity: .92;
           }
+          .gc-ad-card.is-small { padding: 7px 12px 7px 9px; }
+          .gc-ad-card.is-small b { font-size: 12px; }
+          .gc-ad-card.is-small .gc-ad-radar { width: 15px; height: 15px; }
           .gc-ad__dialog {
             --gc-ad-h: calc(100vh - 20px);
             width: calc(100vw - 20px);

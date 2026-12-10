@@ -17,6 +17,8 @@ import StatsSection from '@/components/hero/StatsSection.jsx';
 import FaqSection from '@/components/FaqSection.jsx';
 import BlogTeaser from '@/components/blog/BlogTeaser.astro';
 import CTASection from '@/components/hero/CTASection.jsx';
+import CaosHome from '@/components/home/CaosHome.astro';
+import { HOME_FAQ } from '@/data/home-faq';
 import { translations } from '@/i18n/translations';
 import { faqSchema, serviceListSchema, SITE_URL } from '@/data/seo';
 import { PAGE_META } from '@/i18n/seo-meta';
@@ -34,7 +36,9 @@ const t = translations[lang];
 // El schema sale del MISMO texto que se pinta en pantalla, en el mismo idioma:
 // si la FAQ visible y la estructurada divergen, Google trata los datos como
 // engañosos.
-const faq = faqSchema(t.faq.items.map((i) => ({ question: i.q, answer: i.a })));
+const faq = lang === 'es'
+  ? faqSchema(HOME_FAQ.map((i) => ({ question: i.q, answer: i.a })))
+  : faqSchema(t.faq.items.map((i) => ({ question: i.q, answer: i.a })));
 
 const services = serviceListSchema(
   Object.values(t.services.items).map((s) => ({ name: s.name, description: s.description })),
@@ -52,51 +56,68 @@ const services = serviceListSchema(
   lang={lang}
   pageKey="home"
 >
-  {/* Fondo fijo compartido — plano (el contenido se mueve por encima, el fondo no) */}
-  <div class="home-bg" aria-hidden="true"></div>
-
   {/*
-    H1 de la página. Vive aquí, en el HTML estático, y no en el hero: el hero es
-    un rotador animado ("Lo que hacemos / Lo que creamos…") cuyo texto ni
-    describe la página ni existe hasta que React se hidrata. Este encabezado sí
-    está en el HTML que reciben Google y los rastreadores de IA en la primera
-    respuesta del servidor.
+    ESPAÑOL: home nueva ("del caos al orden"). El H1 se queda aquí, en el HTML
+    estático, igual que antes: el texto visible del hero son partículas y no
+    sirve a buscadores. En en/pt sigue la home anterior hasta traducir la nueva.
   */}
-  <h1 class="sr-only">{meta.h1}</h1>
+  {lang === 'es' && (
+    <>
+      <CaosHome />
+      <BlogTeaser lang={lang} />
+    </>
+  )}
 
-  <div class="home-flow">
+  {lang !== 'es' && (
+    <>
+  {/* Fondo fijo compartido — plano (el contenido se mueve por encima, el fondo no) */}
+    <div class="home-bg" aria-hidden="true"></div>
+  
     {/*
-      Orden de lectura de la home: qué hacemos → pruébalo → cómo se trabaja con
-      nosotros → quiénes somos → quién nos contrató → cierre → dudas.
-
-      `WhatWeDo` sustituye a `SpecialtiesShowcase` (tres videos, 4.9 MB en
-      escritorio, 103 palabras genéricas). El componente sigue en el repo por si
-      los videos se reaprovechan en /servicios, pero ya no se monta aquí.
-
-      `Processtimeline` es EL MISMO componente que /nosotros: se monta tal cual,
-      no una copia compacta. Mismo árbol, mismo objeto `t.process`.
+      H1 de la página. Vive aquí, en el HTML estático, y no en el hero: el hero es
+      un rotador animado ("Lo que hacemos / Lo que creamos…") cuyo texto ni
+      describe la página ni existe hasta que React se hidrata. Este encabezado sí
+      está en el HTML que reciben Google y los rastreadores de IA en la primera
+      respuesta del servidor.
     */}
-    <VideoBackground client:visible lang={lang} />
-
-    <WhatWeDo client:visible lang={lang} />
-    <ProjectCarousel client:visible lang={lang} />
-    <Processtimeline client:visible lang={lang} />
-    <AboutTeaser client:visible lang={lang} />
-    <Carrusel client:visible lang={lang} />
-    <StatsSection client:visible lang={lang} />
-    <FaqSection client:visible lang={lang} />
-
-    {/* El cierre va ANTES del blog, no después. Quien acaba de recorrer el
-        argumento entero es quien más cerca está de escribir: si lo último que
-        ve es una lista de artículos, lo que le ofrecemos es irse a leer. */}
-    <CTASection client:visible lang={lang} />
-
-    {/* Va después del cierre, al final del recorrido: quien llegó hasta aquí y
-        aun así no escribió está investigando, y el blog es lo que le sirve. En
-        /en/ y /pt/ el componente no pinta nada — el blog solo existe en
-        español. */}
-    <BlogTeaser lang={lang} />
-  </div>
+    <h1 class="sr-only">{meta.h1}</h1>
+  
+    <div class="home-flow">
+      {/*
+        Orden de lectura de la home: qué hacemos → pruébalo → cómo se trabaja con
+        nosotros → quiénes somos → quién nos contrató → cierre → dudas.
+  
+        `WhatWeDo` sustituye a `SpecialtiesShowcase` (tres videos, 4.9 MB en
+        escritorio, 103 palabras genéricas). El componente sigue en el repo por si
+        los videos se reaprovechan en /servicios, pero ya no se monta aquí.
+  
+        `Processtimeline` es EL MISMO componente que /nosotros: se monta tal cual,
+        no una copia compacta. Mismo árbol, mismo objeto `t.process`.
+      */}
+      <VideoBackground client:visible lang={lang} />
+  
+      <WhatWeDo client:visible lang={lang} />
+      <ProjectCarousel client:visible lang={lang} />
+      <Processtimeline client:visible lang={lang} />
+      <AboutTeaser client:visible lang={lang} />
+      <Carrusel client:visible lang={lang} />
+      <StatsSection client:visible lang={lang} />
+      <FaqSection client:visible lang={lang} />
+  
+      {/* El cierre va ANTES del blog, no después. Quien acaba de recorrer el
+          argumento entero es quien más cerca está de escribir: si lo último que
+          ve es una lista de artículos, lo que le ofrecemos es irse a leer. */}
+      <CTASection client:visible lang={lang} />
+  
+      {/* Va después del cierre, al final del recorrido: quien llegó hasta aquí y
+          aun así no escribió está investigando, y el blog es lo que le sirve. En
+          /en/ y /pt/ el componente no pinta nada — el blog solo existe en
+          español. */}
+      <BlogTeaser lang={lang} />
+    </div>
+  
+    </>
+  )}
 </Layout>
 
 <style is:global>

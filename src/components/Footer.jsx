@@ -13,6 +13,12 @@ import { BUSINESS } from '../data/seo';
  * `size` para responder a la misma llamada que los iconos de Lucide, y hereda
  * el color del botón con `currentColor`.
  */
+const FRASES = {
+  es: { lema: 'Que la tecnología deje de ser de unos pocos. Hasta el último rincón.', boton: 'Platícanos tu caso por WhatsApp' },
+  en: { lema: 'Technology should not belong to a few. To the last corner.', boton: 'Tell us your case on WhatsApp' },
+  pt: { lema: 'Que a tecnologia deixe de ser de poucos. Até o último canto.', boton: 'Conte seu caso no WhatsApp' },
+};
+
 function TiktokIcon({ size = 24 }) {
   return (
     <svg
@@ -98,7 +104,25 @@ export default function GeckFooter({ lang, pageKey }) {
     const r = el.getBoundingClientRect();
     if (r.top < window.innerHeight) reveal();
 
-    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll); };
+    // Aparición como los paneles de la home: el panel crece a lo ancho y el
+    // contenido sube escalonado cuando ya casi está completo.
+    const card = el.querySelector('.footer-card');
+    let raf = 0;
+    const grow = () => {
+      raf = 0;
+      if (!card) return;
+      const vh = window.innerHeight, rr = card.getBoundingClientRect();
+      const p = rr.top > vh ? 0.04 : Math.max(0.04, Math.min(1, (vh - rr.top) / (vh * 0.8)));
+      card.style.setProperty('--p', p.toFixed(3));
+      if (p >= 0.97) card.classList.add('rv'); else if (p < 0.85) card.classList.remove('rv');
+    };
+    const onGrow = () => { if (!raf) raf = requestAnimationFrame(grow); };
+    if (card) card.classList.add('js');
+    grow();
+    window.addEventListener('scroll', onGrow, { passive: true });
+    window.addEventListener('resize', onGrow);
+
+    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('scroll', onGrow); window.removeEventListener('resize', onGrow); };
   }, []);
 
   const scrollToTop = () => {
@@ -125,6 +149,18 @@ export default function GeckFooter({ lang, pageKey }) {
     <footer className="geck-footer" ref={footerRef}>
       <div className={`footer-card ${atBottom ? 'show' : ''}`}>
       <div className="footer-inner">
+        <div className="footer-cta">
+          <p className="footer-lema">{FRASES[lang]?.lema || FRASES.es.lema}</p>
+          <a
+            className="footer-wa"
+            href="https://wa.me/526271745436"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackLead('whatsapp', 'footer-cta')}
+          >
+            {FRASES[lang]?.boton || FRASES.es.boton}
+          </a>
+        </div>
 
         {/* ══════════════════════════════════════════════════════════
             NAVEGACIÓN + NAP
@@ -261,7 +297,6 @@ export default function GeckFooter({ lang, pageKey }) {
               className={`footer-social-btn ${hoveredIcon === name ? 'active' : ''}`}
             >
               <Icon size={24} />
-              <span className={`footer-tooltip ${hoveredIcon === name ? 'show' : ''}`}>{label}</span>
             </a>
           ))}
         </div>
@@ -474,6 +509,67 @@ export default function GeckFooter({ lang, pageKey }) {
         @media (max-width: 600px) {
           .footer-bottom { flex-direction: column; gap: 1.25rem; text-align: center; }
           .footer-social-btn { width: 50px; height: 50px; }
+        }
+
+
+        /* ── Panel marfil (misma familia que la home) ── */
+        /* Aparición: panel que crece + contenido que sube (como la home) */
+        .footer-card, .footer-card.show { opacity: 1; transform: none; transition: none; background: transparent; }
+        .footer-card::after {
+          content: ""; position: absolute; inset: 0; z-index: -2; background: #F5F1E8;
+          border-radius: clamp(20px, 2.6vw, 36px);
+          transform: scaleX(var(--p, 1)); transform-origin: 50% 50%; will-change: transform;
+        }
+        @media (scripting: enabled) { .footer-card { --p: .04; } .footer-card .footer-inner > * { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); } }
+        .footer-card.rv .footer-inner > * { opacity: 1; transform: none; }
+        .footer-card .footer-inner > :nth-child(2) { transition-delay: .1s; }
+        .footer-card .footer-inner > :nth-child(3) { transition-delay: .2s; }
+        .footer-card .footer-inner > :nth-child(4) { transition-delay: .3s; }
+        .footer-card::before { opacity: calc(0.08 * var(--p, 1)); }
+        @media (prefers-reduced-motion: reduce) {
+          .footer-card .footer-inner > * { opacity: 1; transform: none; transition: none; }
+          .footer-card::after { transform: none; }
+        }
+
+        .footer-card {
+          --text: #1F1F1E; --text-muted: #5C5546; --accent-text: #6F5A3A;
+          --border: rgba(149,121,82,0.35); --gold: #957952;
+          position: relative; overflow: hidden; isolation: isolate;
+          color: #1F1F1E;
+          border-radius: clamp(20px, 2.6vw, 36px);
+          padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px);
+        }
+        .footer-card::before {
+          content: ""; position: absolute; right: -6%; bottom: -14%; width: min(46vw, 420px); aspect-ratio: 1;
+          background: url('/assets/image/logo-gc.svg') center / contain no-repeat;
+          opacity: 0.08; z-index: -1; pointer-events: none;
+        }
+        .geck-footer { padding: 48px clamp(8px, 1.6vw, 24px) 24px; }
+        .footer-cta { order: 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+        .footer-lema {
+          margin: 0; max-width: 18ch; font-family: var(--font-display, inherit); font-weight: 700;
+          font-size: clamp(2rem, 5.2vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; color: #1F1F1E;
+        }
+        .footer-wa {
+          display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px;
+          background: #C3AD85; color: #1F1F1E; font-weight: 600; font-size: 16px; text-decoration: none;
+          transition: background 0.2s;
+        }
+        .footer-wa:hover { background: #D6C29B; }
+        .footer-inner { align-items: stretch; }
+        .footer-social-group { order: 1; align-self: flex-start; background: transparent; padding: 0; gap: 12px; flex-wrap: wrap; }
+        .footer-nav { order: 2; }
+        .footer-bottom { order: 3; }
+        .footer-social-btn {
+          width: 48px; height: 48px; color: #1F1F1E; border: 1.5px solid #957952; background: transparent;
+        }
+        .footer-social-btn:hover, .footer-social-btn.active { background: #C3AD85; color: #1F1F1E; transform: translateY(-3px); }
+        .footer-up-btn { background: #1F1F1E; color: #C3AD85; }
+        .footer-brand { display: none; }
+        .footer-col--brand { display: none; }
+        .footer-nav { grid-template-columns: 1.3fr 1fr 1fr 0.7fr; }
+        @media (max-width: 860px) {
+          .footer-nav { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 ---
 /**
- * Nosotros, en español: hero con el titular y el mapa de Chihuahua hechos de
- * partículas (Parral marcado), manifiesto, misión y visión, quién está detrás y un
+ * Nosotros, en español: hero con el titular en texto y el mapa de Chihuahua hecho
+ * de partículas (Parral marcado), manifiesto, misión y visión, quién está detrás y un
  * cierre con el logo de GC.
  *
  * Mismo esqueleto que el Portafolio nuevo (CasosPortafolio.astro): hero con el
@@ -51,11 +51,8 @@ const tieneMapa = Boolean(CHIHUAHUA.path);
   data-pin-x={CHIHUAHUA.pin[0]}
   data-pin-y={CHIHUAHUA.pin[1]}
 >
-  <div class="hero-static" aria-hidden="true">
-    <h2>Estamos cambiando quién tiene acceso a la tecnología.</h2>
-    {tieneMapa && <svg class="ns-mapa" viewBox={`0 0 ${CHIHUAHUA.w} ${CHIHUAHUA.h}`}><path d={CHIHUAHUA.path} /></svg>}
-  </div>
-  <h1 class="sr">Estamos cambiando quién tiene acceso a la tecnología</h1>
+  <h1 class="ns-h1">Estamos cambiando quién tiene acceso a la tecnología.</h1>
+  {tieneMapa && <svg class="ns-mapa" viewBox={`0 0 ${CHIHUAHUA.w} ${CHIHUAHUA.h}`} aria-hidden="true"><path d={CHIHUAHUA.path} /></svg>}
 </section>
 
 <section class="sec calm ns-wall ns-man" data-k="calm">
@@ -208,10 +205,18 @@ html.home-fixed .nav-theme,html.home-fixed .mr-theme{display:none!important}
 .pf .ns-team .hizo{margin-top:10px;font-size:14px;line-height:1.45;color:rgba(27,35,48,.8)}
 .pf .ns-team .hizo span{display:block;margin-bottom:3px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(27,35,48,.55)}
 .pf .ns-eq .pf-btn{margin-top:34px}
-.pf .hero-static .ns-mapa{display:block;margin:30px auto 0;width:min(220px,48vw);height:auto;fill:none;stroke:#C3AD85;stroke-width:5;stroke-linejoin:round}
+.pf .ns-mapa{display:none;flex:none;width:min(300px,30vw);height:auto;fill:none;stroke:#C3AD85;stroke-width:5;stroke-linejoin:round}
+.pf.no-motion .ns-mapa{display:block}
+/* hero: titular en texto normal a la izquierda; el mapa de partículas va a la derecha (arriba en celular) */
+.pf .pf-hero{min-height:100vh!important;flex-direction:row;justify-content:flex-start;align-items:center!important;text-align:left;gap:40px;padding:120px 64px 80px!important}
+.pf .ns-h1{font-size:clamp(44px,5.6vw,92px);line-height:1.04;max-width:min(52vw,760px);color:#F5F1E8}
+@media(max-width:900px),(max-aspect-ratio:5/6){
+  .pf .pf-hero{flex-direction:column;justify-content:flex-end;align-items:flex-start!important;gap:28px;padding:120px 22px 56px!important}
+  .pf .ns-h1{font-size:clamp(36px,10.4vw,58px);max-width:none}
+  .pf .ns-mapa{width:min(180px,46vw)}
+}
 @media(max-width:900px){
   .pf .sec{padding:70px 22px}
-  .pf-hero{padding-top:120px!important}
   .pf .ns-wall{padding:52px 20px 56px}
   .pf .ns-big{margin-top:34px}
   .pf .ns-mv .wrap{grid-template-columns:1fr;gap:34px}
@@ -241,19 +246,19 @@ addEventListener('scroll',r,{passive:true});addEventListener('resize',r);f()})()
 
 <script>
 /* Cielo de partículas, igual que la home (CaosHome.astro) pero con lo justo para
-   esta página: el titular y el mapa de Chihuahua (con Parral marcado) en el hero, y el logo de GC en el cierre.
+   esta página: el mapa de Chihuahua (con Parral marcado) en el hero, y el logo de GC en el cierre.
    Las partículas solo se ven sobre tinta; los paneles marfil las tapan. */
 function pfInit(){var root=document.querySelector('.pf');if(!root||root.dataset.pfOn)return;root.dataset.pfOn='1';var cn=navigator.connection||{},cores=navigator.hardwareConcurrency||2,mem=navigator.deviceMemory||2,touch=matchMedia('(pointer:coarse)').matches||innerWidth<800;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||cn.saveData||cores<=2&&mem<=1){root.classList.add('no-motion');return}
-var TIER=touch?(cores>=6?2200:cores>=4?1400:700):(cores>=8&&mem>=8?2200:cores>=4?1400:700);
-var vis=true,cv=document.getElementById('pf-c'),ctx=cv.getContext('2d'),W,H,dpr,NP=TIER,NA=NP,SC=[],ema=16.7,nf=0,last=0,P=[],T={},cur=-1,entrT0=0,entrDone=false,mouse={x:null,y:null};
+var TIER=2200;
+var vis=true,cv=document.getElementById('pf-c'),ctx=cv.getContext('2d'),W,H,dpr,NP=TIER,NA=NP,SC=[],ema=16.7,slow=0,nf=0,last=0,P=[],T={},cur=-1,entrT0=0,entrDone=false,mouse={x:null,y:null};
 var secs=[].slice.call(document.querySelectorAll('.pf .sec'));
 var pin=null,logoImg=new Image(),logoOk=false;logoImg.onload=function(){logoOk=true;delete T.logo;if(K()=='logo')assign()};logoImg.src='/assets/image/logo-gc.svg';
 /* Solo el mouse empuja las partículas. Con el dedo no hay efecto: el navegador deja un
    "mousemove" fantasma donde tocaste y la repulsión se quedaba fija ahí. */
 addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY}});
 document.documentElement.addEventListener('mouseleave',function(){mouse.x=mouse.y=null});
-function size(){measure();dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);build()}
+function size(){measure();dpr=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);build()}
 function sample(draw,step){var o=document.createElement('canvas');o.width=W;o.height=H;var c=o.getContext('2d',{willReadFrequently:true});draw(c);
  var d=c.getImageData(0,0,W,H).data,pts=[];for(var y=0;y<H;y+=step)for(var x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>110)pts.push([x,y]);
  for(var i=pts.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=pts[i];pts[i]=pts[j];pts[j]=t}return pts}
@@ -263,28 +268,21 @@ function build(){clearTimeout(bt);bt=setTimeout(doBuild,120)}
 function doBuild(){T={};for(var i=P.length;i<NP;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,on:false,s:2});cur=-1;assign()}
 function mk(k){
  var ls=Math.min(W>900?W*.34:W*.7,H*.7);
- if(k=='t1'){var nar=W<700||H>W*1.2,hh=document.querySelector('.pf-hero'),md=hh&&hh.dataset.mapD;if(NP<2200)md=null;var two=md&&!nar,
-  lines=nar?['Estamos','cambiando','quién tiene','acceso a la','tecnología.']:['Estamos cambiando','quién tiene acceso','a la tecnología.'];
-  var fs=nar?Math.min(W*.17,68):Math.min(W*.085,112),mc=document.createElement('canvas').getContext('2d'),maxw=two?W*.5:W*.88;
-  function fit(f){mc.font='700 '+f+'px "Space Grotesk",sans-serif';var w=0;lines.forEach(function(l){w=Math.max(w,mc.measureText(l).width)});return w}
-  while(fs>24&&fit(fs)>maxw)fs-=2;
-  var lh=fs*1.08,n=lines.length,tx=two?W*.31:W/2,y0=(md?(nar?H*.64:H*.5):H/2-Math.max(30,H*.06))-(n-1)*lh/2;
-  var tp=sample(function(c){c.fillStyle='#fff';c.font='700 '+fs+'px "Space Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';lines.forEach(function(l,i){c.fillText(l,tx,y0+i*lh)})},Math.max(md?4:3,Math.round(fs/(md?(nar?11:13):(nar?15:17)))));
-  if(!md){pin=null;return tp}
-  /* mapa de Chihuahua: contorno denso + relleno ralo, a un lado del titular (o arriba en celular) */
-  var mw=+hh.dataset.mapW,mh=+hh.dataset.mapH,ml=nar?Math.min(W*.56,H*.3):Math.min(W*.3,H*.62),sc=ml/Math.max(mw,mh),
-   ox=(two?W*.77:W/2)-mw*sc/2,oy=(two?H*.5:H*.27)-mh*sc/2,pth=new Path2D(md);pin={x:ox+(+hh.dataset.pinX)*sc,y:oy+(+hh.dataset.pinY)*sc};
-  var mp=sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.strokeStyle='#fff';c.lineWidth=6/sc;c.lineJoin='round';c.stroke(pth);c.restore()},nar?4:6)
-   .concat(sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.fillStyle='#fff';c.fill(pth);c.restore()},Math.max(8,Math.round(ml/32))));
-  var qa=Math.min(tp.length,Math.round(NP*.7)),all=tp.slice(0,qa).concat(mp.slice(0,NP-qa));
-  for(var q=all.length-1;q>0;q--){var r=Math.random()*(q+1)|0,tt=all[q];all[q]=all[r];all[r]=tt}return all}
+ if(k=='t1'){var nar=W<=900||H>W*1.2,hh=document.querySelector('.pf-hero'),md=hh&&hh.dataset.mapD;pin=null;if(!md)return [];
+  /* mapa de Chihuahua: contorno denso + relleno ralo. Cuanto menos potente el equipo, más ralo (siempre se ve) */
+  var hi=NP>=2200,mid=NP>=1400,mw=+hh.dataset.mapW,mh=+hh.dataset.mapH,ml=nar?Math.min(W*.66,H*.36):Math.min(W*.32,H*.66),sc=ml/Math.max(mw,mh),
+   ox=(nar?W/2:W*.76)-mw*sc/2,oy=(nar?H*.27:H*.52)-mh*sc/2,pth=new Path2D(md);pin={x:ox+(+hh.dataset.pinX)*sc,y:oy+(+hh.dataset.pinY)*sc};
+  var os=nar?(hi?4:mid?5:7):(hi?5:mid?6:8),fst=hi?Math.max(7,Math.round(ml/38)):(mid?Math.max(9,Math.round(ml/28)):Math.max(13,Math.round(ml/20)));
+  var mp=sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.strokeStyle='#fff';c.lineWidth=6/sc;c.lineJoin='round';c.stroke(pth);c.restore()},os)
+   .concat(sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.fillStyle='#fff';c.fill(pth);c.restore()},fst));
+  return mp.slice(0,NP)}
  if(k=='logo'){if(!logoOk)return [];return sample(function(c){var r=logoImg.naturalWidth/logoImg.naturalHeight||1,w=ls,h=ls/r;c.drawImage(logoImg,gx()-w/2,gy()-h/2,w,h)},Math.max(3,Math.round(ls/90)))}
  return []}
 function need(k){if(T[k]===undefined)T[k]=mk(k);return T[k]}
 function warm(){var ks=[(secs[secs.length-1].dataset.k)],i=0;(function nx(){if(i>=ks.length)return;if(document.visibilityState=='visible')need(ks[i]);i++;setTimeout(nx,180)})()}
 function K(){return secs[cur]?secs[cur].dataset.k:'0'}
 function tgt(){var k=K();if(k=='0')return need('t1');if(k=='calm')return [];return need(k)}
-function assign(){for(var q=P.length;q<NP;q++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,on:false,s:2});var pts=tgt()||[];var fb=K()=='0'&&pts.length>0&&Math.min(NA,pts.length)<pts.length*.65;if(fb)pts=[];root.classList.toggle('txtfb',fb);var n=Math.min(NA,pts.length);
+function assign(){for(var q=P.length;q<NP;q++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,on:false,s:2});var pts=tgt()||[];var n=Math.min(NA,pts.length);
  var ent=K()=='0'&&!entrDone;for(var i=0;i<NP;i++){var p=P[i];p.cc=null;p.tw=false;if(i<n){p.tx=pts[i][0];p.ty=pts[i][1];p.on=true;
   if(ent){if(p.sx===undefined){p.sx=Math.random()*W;p.sy=H+40+Math.random()*H*.45;p.dur=1000+Math.random()*350}p.fx=p.sx;p.fy=p.sy;p.dly=(p.tx/W)*650+Math.random()*180;p.tw=true}p.s=K()=='0'?3.2:(K()=='logo'?2.6:3)}else{p.on=false;p.tx=Math.random()*W;p.ty=Math.random()*H}}}
 function measure(){SC=secs.map(function(s){var r=s.getBoundingClientRect();return r.top+scrollY+r.height/2})}
@@ -292,7 +290,7 @@ function active(){var best=0,bd=1e9,vc=scrollY+H/2;for(var i=0;i<SC.length;i++){
 var order=0,cm=0,po=0,wasK0=true;
 function off(){root.classList.add('no-motion');vis=false;cv.style.display='none'}
 function frame(now){if(!cv.isConnected){clearInterval(mi);return}if(!vis){last=0;requestAnimationFrame(frame);return}
- if(last){var dt=now-last;ema+=(Math.min(dt,100)-ema)*.08;if(++nf%30==0&&ema>22){if(NA>160){NA=Math.round(NA*.7);assign()}else if(ema>30){off();return}}}last=now;
+ if(last){var dt=now-last;ema+=(Math.min(dt,100)-ema)*.08;if(++nf%30==0){if(entrDone&&document.visibilityState=='visible'&&ema>45){if(++slow>=6){off();return}}else slow=0}}last=now;
  var a=active();
  if(a.i!==cur){cur=a.i;assign()}
  var kk=K();var o=kk=='0'?1:(kk=='calm'?0:Math.max(0,Math.min(1,(H*.52-a.d)/(H*.26))));o=o*o*(3-2*o);order+=(o-order)*.12;
@@ -305,14 +303,14 @@ function frame(now){if(!cv.isConnected){clearInterval(mi);return}if(!vis){last=0
  var A=K()=='0'?0:(1-order)*95,mx=mouse.x,my=mouse.y;
  cm+=((K()=='0'?Math.min(1,scrollY/(H*.45)):1)-cm)*.2;var base='rgb('+Math.round(245+(195-245)*cm)+','+Math.round(241+(173-241)*cm)+','+Math.round(232+(133-232)*cm)+')';ctx.fillStyle=base;
  var KS=.1,lim=(kk=='calm'&&order<.05)?Math.min(NA,500):NA,t1=now/2600,t2=now/3100,AA=A*A;
- for(var i=0;i<lim;i++){var p=P[i];
+ ctx.beginPath();for(var i=0;i<lim;i++){var p=P[i];
   if(!p.on){p.x+=Math.sin(i+t1)*.35;p.y+=Math.cos(i*1.3+t2)*.3;continue}
   ctx.globalAlpha=1;
-  if(p.tw){if(!entrT0){continue}var u=(now-entrT0-p.dly)/p.dur;if(u<=0){continue}if(u>=1){u=1;p.tw=false;p.vx=p.vy=0;p.ox=p.oy=0}var e=1-Math.pow(1-u,3);p.x=p.fx+(p.tx-p.fx)*e;p.y=p.fy+(p.ty-p.fy)*e;ctx.fillRect(p.x,p.y,p.s,p.s);continue}
+  if(p.tw){if(!entrT0){continue}var u=(now-entrT0-p.dly)/p.dur;if(u<=0){continue}if(u>=1){u=1;p.tw=false;p.vx=p.vy=0;p.ox=p.oy=0}var e=1-Math.pow(1-u,3);p.x=p.fx+(p.tx-p.fx)*e;p.y=p.fy+(p.ty-p.fy)*e;ctx.rect(p.x,p.y,p.s,p.s);continue}
   p.ox+=(Math.random()-.5)*7;p.oy+=(Math.random()-.5)*7;var m2=p.ox*p.ox+p.oy*p.oy;if(m2>AA){var k=A/(Math.sqrt(m2)||1);p.ox*=k*.92+.08;p.oy*=k*.92+.08;if(A<.5){p.ox*=.7;p.oy*=.7}}
   var ax=0,ay=0;
   if(mx!==null){var dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<13000){var f=(1-dd/13000)*8,mm=Math.sqrt(dd)||1;ax+=dx/mm*f;ay+=dy/mm*f}}
-  p.vx=(p.vx+ax)*.83;p.vy=(p.vy+ay)*.83;p.x+=(p.tx+p.ox-p.x)*KS+p.vx;p.y+=(p.ty+p.oy-p.y)*KS+p.vy;ctx.fillRect(p.x,p.y,p.s,p.s)}
+  p.vx=(p.vx+ax)*.83;p.vy=(p.vy+ay)*.83;p.x+=(p.tx+p.ox-p.x)*KS+p.vx;p.y+=(p.ty+p.oy-p.y)*KS+p.vy;ctx.rect(p.x,p.y,p.s,p.s)}ctx.fill();
  if(kk=='0'&&pin&&entrT0){var pa=Math.max(0,Math.min(1,(now-entrT0-2200)/800));if(pa>0){var pr=5+2.5*Math.sin(now/380);ctx.fillStyle='#C3AD85';ctx.globalAlpha=pa*.32;ctx.beginPath();ctx.arc(pin.x,pin.y,pr*2.6,0,6.283);ctx.fill();ctx.globalAlpha=pa;ctx.beginPath();ctx.arc(pin.x,pin.y,5,0,6.283);ctx.fill();ctx.font='600 15px "Space Grotesk",sans-serif';var lw=ctx.measureText('Parral').width;ctx.globalAlpha=pa*.9;ctx.fillStyle='#1F1F1E';ctx.fillRect(pin.x+11,pin.y-12,lw+14,24);ctx.globalAlpha=pa;ctx.fillStyle='#F5F1E8';ctx.fillText('Parral',pin.x+18,pin.y+5);ctx.globalAlpha=1}}
  ctx.restore();ctx.globalAlpha=1;requestAnimationFrame(frame)}
 new IntersectionObserver(function(e){vis=e[0].isIntersecting;cv.style.visibility=vis?'visible':'hidden'},{threshold:0}).observe(root);

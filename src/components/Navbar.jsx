@@ -796,6 +796,14 @@ export default function GeckNavbar({ lang, pageKey }) {
         .tsw[data-on="dark"] .tsw__star--b { transition-delay: 900ms; }
         .tsw[data-on="dark"] .tsw__star--c { transition-delay: 1040ms; }
 
+        /* Teléfonos: el desenfoque del fondo se recalcula en cada fotograma de
+           scroll y en equipos modestos cuesta ~10 ms. Fondo casi opaco sin blur. */
+        @media (max-width: 860px), (pointer: coarse) {
+          .nav-pill, .isl { backdrop-filter: none; -webkit-backdrop-filter: none; }
+          .nav-pill-menu { background: rgba(20,20,19,0.9); }
+          :root[data-theme="light"] .nav-pill-menu { background: rgba(255,255,255,0.94); }
+        }
+
         /* ── Responsive ── */
         /* En móvil/tablet Contacto pasa al menú → la barra deja solo logo + Menú */
         @media (max-width: 860px) {

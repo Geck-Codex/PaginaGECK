@@ -13,6 +13,9 @@ const navTranslations = {
 /* El espanol va con la bandera de MEXICO, no la de Espana: la variante del
    sitio es es-MX y el mercado esta en Chihuahua, no en Madrid. Las banderas se
    dibujan en `Flags.jsx` — el emoji no sirve, en Windows no existe el glifo. */
+/* Selector de idioma oculto mientras EN y PT siguen con el diseño anterior (casi sin visitas).
+   Para volver a mostrarlo basta con poner esto en true. Los hreflang del <head> no dependen de esto. */
+const SHOW_LANG = false;
 const languageOptions = [
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
@@ -907,6 +910,7 @@ export default function GeckNavbar({ lang, pageKey }) {
           </nav>
 
           <div className="nav-right nav-desktop">
+            {SHOW_LANG && (
             <div className="nav-lang">
               {languageOptions.map((opt) => (
                 <a
@@ -919,6 +923,7 @@ export default function GeckNavbar({ lang, pageKey }) {
                 </a>
               ))}
             </div>
+            )}
             <button
               type="button"
               className="nav-theme"
@@ -992,6 +997,7 @@ export default function GeckNavbar({ lang, pageKey }) {
             </nav>
 
             <div className="mr-footer">
+              {SHOW_LANG && (
               <div className="mr-control">
                 <span className="mr-control__label">{t.language}</span>
                 <div className="mr-seg">
@@ -1019,6 +1025,7 @@ export default function GeckNavbar({ lang, pageKey }) {
                   })}
                 </div>
               </div>
+              )}
 
               <div className="mr-control mr-theme">
                 <span className="mr-control__label">{t.theme}</span>

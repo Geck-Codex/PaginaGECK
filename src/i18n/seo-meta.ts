@@ -123,12 +123,12 @@ export const PAGE_META: Record<PageKey, Record<Locale, PageMeta>> = {
 
   contact: {
     es: {
-      title: 'Contacto: Cotiza tu Proyecto Digital | Geck Codex',
+      title: 'Contacto: cuéntanos de tu negocio | Geck Codex',
       description:
-        'Contáctanos por WhatsApp, correo o Instagram. Respuesta en menos de 24 horas y consultoría inicial sin costo para tu proyecto web, app o de inteligencia artificial.',
-      ogTitle: 'Cotiza tu proyecto — respuesta en menos de 24 h',
+        'Escríbenos por WhatsApp o con el formulario y te respondemos en menos de 48 horas. Primero platicamos, sin compromiso. Desde Hidalgo del Parral, Chihuahua.',
+      ogTitle: 'Cuéntanos de tu negocio — te respondemos en menos de 48 horas',
       ogDescription:
-        'Escríbenos por WhatsApp, correo o formulario. Consultoría inicial sin costo para tu proyecto web, app o de inteligencia artificial.',
+        'Escríbenos por WhatsApp o con el formulario. Primero platicamos, sin compromiso.',
       breadcrumb: 'Contacto',
     },
     en: {

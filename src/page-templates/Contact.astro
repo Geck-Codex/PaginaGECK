@@ -2,6 +2,7 @@
 import Layout from '@/layouts/MainLayout.astro';
 import Contact from '@/components/contacto/Contact';
 import FaqSection from '@/components/FaqSection.jsx';
+import ContactoCaos from '@/components/contacto/ContactoCaos.astro';
 import { contactPageSchema, SITE_URL } from '@/data/seo';
 import { PAGE_META } from '@/i18n/seo-meta';
 import { localizedUrl } from '@/i18n/routes';
@@ -27,6 +28,12 @@ const url = localizedUrl('contact', lang, SITE_URL);
   lang={lang}
   pageKey="contact"
 >
-  <Contact client:visible lang={lang} />
-  <FaqSection client:visible lang={lang} />
+  {lang === 'es' ? (
+    <ContactoCaos />
+  ) : (
+    <>
+      <Contact client:visible lang={lang} />
+      <FaqSection client:visible lang={lang} />
+    </>
+  )}
 </Layout>

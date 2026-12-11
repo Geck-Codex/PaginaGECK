@@ -26,7 +26,7 @@ const L = {
 };
 ---
 
-<script is:inline>document.documentElement.setAttribute("data-theme","dark");document.documentElement.classList.add("home-fixed")</script>
+<script is:inline data-astro-rerun>document.documentElement.setAttribute("data-theme","dark");document.documentElement.classList.add("home-fixed")</script>
 <div class="caos">
 <canvas id="cs-c" aria-hidden="true"></canvas>
 <div id="cs-hud" class="mono"><span id="cs-prog">01 / 11</span><span id="cs-estado">Estado: sin resolver</span></div>
@@ -256,7 +256,7 @@ function measure(){SC=secs.map(function(s){var r=s.getBoundingClientRect();retur
 function active(){var best=0,bd=1e9,vc=scrollY+H/2;for(var i=0;i<SC.length;i++){var d=Math.abs(SC[i]-vc);if(d<bd){bd=d;best=i}}return {i:best,d:bd}}
 var order=0,cm=0,po=0,wasK0=true;
 function off(){root.classList.add('no-motion');vis=false;cv.style.display='none';hud.style.display='none'}
-function frame(now){if(!vis){last=0;requestAnimationFrame(frame);return}
+function frame(now){if(!cv.isConnected)return;if(!vis){last=0;requestAnimationFrame(frame);return}
  if(last){var dt=now-last;ema+=(Math.min(dt,100)-ema)*.08;if(++nf%30==0&&ema>22){if(NA>160){NA=Math.round(NA*.7);assign()}else if(ema>30){off();return}}}last=now;
  var a=active();
  if(a.i!==cur){cur=a.i;assign();prog.textContent=('0'+(cur+1)).slice(-2)+' / '+('0'+secs.length).slice(-2)}
@@ -297,11 +297,11 @@ requestAnimationFrame(frame);
 })();
 
 </script>
-<script is:inline>
+<script is:inline data-astro-rerun>
 (function(){var h=document.documentElement,t=0,pn=[].slice.call(document.querySelectorAll('.caos .calm')),mv=!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 pn.forEach(function(e){var a=e.previousElementSibling,b=e.nextElementSibling;if(a&&a.classList.contains('calm'))e.classList.add('g-join');if(b&&b.classList.contains('calm'))e.classList.add('g-cont')});
 if(mv)h.classList.add('rv-on');
-function f(){t=0;var vh=innerHeight,onl=false;
+function f(){t=0;if(!pn.length||!pn[0].isConnected){removeEventListener('scroll',r);removeEventListener('resize',r);return}var vh=innerHeight,onl=false;
 for(var i=0;i<pn.length;i++){var e=pn[i],r=e.getBoundingClientRect(),p=1;
 if(mv){var gr=e.classList.contains('g-join')||e.classList.contains('g-cont');
 if(gr){p=1;if(r.top<vh*.8&&r.bottom>0)e.classList.add('rv-show');else if(r.top>vh)e.classList.remove('rv-show')}

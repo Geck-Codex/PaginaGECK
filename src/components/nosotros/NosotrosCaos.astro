@@ -1,0 +1,325 @@
+---
+/**
+ * Nosotros, en español: hero con el titular y el mapa de Chihuahua hechos de
+ * partículas (Parral marcado), manifiesto, misión y visión, quién está detrás y un
+ * cierre con el logo de GC.
+ *
+ * Mismo esqueleto que el Portafolio nuevo (CasosPortafolio.astro): hero con el
+ * titular en partículas sobre tinta, paneles marfil y cierre sobre tinta. El motor
+ * de partículas está copiado de ahí a propósito, con lo mínimo; si una tercera
+ * página lo necesita, conviene sacarlo a un módulo compartido.
+ *
+ * Las personas salen de `data/team.js` (misma fuente que el JSON-LD de
+ * `About.astro`, que emite un `Person` por cada quien: lo que se marca ahí es lo que
+ * se ve aquí). Lo que "construyó" cada uno son los proyectos de `team.js` que
+ * existen en el Portafolio nuevo; el resto no se lista.
+ */
+import { BUSINESS } from '@/data/seo';
+import { TEAM } from '@/data/team';
+import { translations } from '@/i18n/translations';
+import { localizedPath } from '@/i18n/routes';
+import { CHIHUAHUA } from '@/data/chihuahua-map.js';
+
+const WA = `${BUSINESS.whatsapp}?text=${encodeURIComponent('Hola, vi su página y quiero platicarles mi negocio.')}`;
+const T = translations.es.team;
+const portafolio = localizedPath('portfolio', 'es');
+
+/* id del proyecto en `team.js` → caso del Portafolio nuevo. */
+const CASO = { 22: 'Handlove', 19: 'Ganova', 17: 'Nuki', 18: 'Tablá', 21: 'Seguiar', 24: 'Nómada', 6: 'Mi Caja' };
+/* "Carlos Manuel Ávila Holguín" → "Carlos Ávila" (nombre y primer apellido). */
+const corto = (n) => { const p = n.split(' '); return `${p[0]} ${p[2]}`; };
+const GENTE = TEAM.filter((m) => m.name).map((m) => ({
+  nombre: corto(m.name),
+  rol: m.founder ? T.founderRole : T.roles[m.id],
+  foto: m.photo,
+  hizo: (m.projects ?? []).map((id) => CASO[id]).filter(Boolean),
+}));
+
+const tieneMapa = Boolean(CHIHUAHUA.path);
+---
+
+<script is:inline data-astro-rerun>document.documentElement.setAttribute("data-theme","dark");document.documentElement.classList.add("home-fixed")</script>
+<div class="pf">
+<canvas id="pf-c" aria-hidden="true"></canvas>
+<main>
+<section
+  class="sec pf-hero"
+  data-k="0"
+  data-map-d={CHIHUAHUA.path ?? undefined}
+  data-map-w={CHIHUAHUA.w}
+  data-map-h={CHIHUAHUA.h}
+  data-pin-x={CHIHUAHUA.pin[0]}
+  data-pin-y={CHIHUAHUA.pin[1]}
+>
+  <div class="hero-static" aria-hidden="true">
+    <h2>Estamos cambiando quién tiene acceso a la tecnología.</h2>
+    {tieneMapa && <svg class="ns-mapa" viewBox={`0 0 ${CHIHUAHUA.w} ${CHIHUAHUA.h}`}><path d={CHIHUAHUA.path} /></svg>}
+  </div>
+  <h1 class="sr">Estamos cambiando quién tiene acceso a la tecnología</h1>
+</section>
+
+<section class="sec calm ns-wall ns-man" data-k="calm">
+  <div class="wrap">
+    <div class="k mono">Quiénes somos</div>
+    <p class="ns-p">Empezamos en Parral, convencidos de que cualquier negocio, del tamaño que sea, puede aprovecharla.</p>
+    <p class="ns-p">En Geck Codex la volvemos algo de todos: sin tecnicismos, a su medida y suya para siempre.</p>
+    <p class="ns-big">La buena tecnología no depende de dónde naces. Depende de quién se pone a hacerla.</p>
+    <p class="ns-big">Somos de Chihuahua, y desde aquí llegamos hasta el último rincón.</p>
+  </div>
+</section>
+
+<section class="sec calm ns-wall ns-mv" data-k="calm">
+  <div class="wrap">
+    <div class="col">
+      <div class="k mono">Misión</div>
+      <h2>Ayudar a tu negocio a resolver su problema de verdad.</h2>
+      <ul>
+        <li>Te escuchamos con tus palabras.</li>
+        <li>Te decimos qué haría falta antes de construir nada.</li>
+        <li>No lo damos por terminado hasta que lo ves funcionando.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="k mono">Visión</div>
+      <h2>Que la tecnología llegue hasta el último rincón.</h2>
+    </div>
+  </div>
+</section>
+
+<section class="sec calm ns-wall ns-eq" data-k="calm">
+  <div class="wrap">
+    <div class="k mono">El equipo</div>
+    <h2>Quién está detrás.</h2>
+    <div class="ns-team">
+      {GENTE.map((g) => (
+        <figure>
+          <div class="ph"><img src={g.foto} alt={`${g.nombre}, de Geck Codex`} loading="lazy" /></div>
+          <figcaption>
+            <b>{g.nombre}</b>
+            <span class="rol">{g.rol}</span>
+            {g.hizo.length > 0 && <p class="hizo"><span>Construyó</span>{g.hizo.join(', ')}</p>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <a class="pf-btn" href={portafolio}>Ver lo que construyeron <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<section class="sec dol fin pf-fin" data-k="logo">
+  <div class="txt">
+    <div class="k mono">Desde Parral, Chihuahua</div>
+    <h2>Cuéntanos <em>de tu negocio.</em></h2>
+    <a class="cta" href={WA}>Platícanos por WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="note">Te respondemos en menos de 48 horas.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<style is:global>
+.pf{position:relative;background:#1F1F1E;color:#F5F1E8}
+.pf main{position:relative;z-index:2}
+.pf #pf-c{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.pf.no-motion #pf-c{display:none}
+.pf .sr{position:absolute;left:-9999px}
+.pf .hero-static{display:none}
+.pf.txtfb .hero-static,.pf.no-motion .hero-static{display:block;text-align:center}
+.pf .hero-static h2{font-size:clamp(30px,6vw,72px)}
+.pf .sec{min-height:0;display:flex;align-items:center;padding:100px 64px}
+.pf .mono{font-family:'Space Grotesk',ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.pf h1,.pf h2{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.06}
+.pf h1{font-size:clamp(34px,5vw,72px);max-width:900px}
+.pf h2{font-size:clamp(26px,3vw,42px)}
+.pf em{font-style:normal;color:#C3AD85}
+.pf .k{color:#C3AD85;margin-bottom:16px}
+.pf .lead{margin-top:20px;font-size:19px;line-height:1.5;color:rgba(245,241,232,.75);max-width:620px}
+.pf .wrap{max-width:1180px;margin:0 auto;width:100%}
+.pf-hero{min-height:100vh!important;flex-direction:column;justify-content:flex-end;align-items:center!important;text-align:center;padding-bottom:70px!important}
+.pf-hero .pf-lead{margin:0 auto;max-width:520px}
+.pf.txtfb .pf-hero,.pf.no-motion .pf-hero{justify-content:center}
+/* corte tinta con figura de partículas: el texto a un lado, la figura al otro */
+.pf .dol{min-height:100vh!important}
+.pf .pf-div{min-height:72vh!important}
+.pf .dol .txt{max-width:520px;opacity:.15;transform:translateY(14px);transition:all .8s}
+.pf .dol.on .txt,.pf.no-motion .dol .txt{opacity:1;transform:none}
+.pf .dol .txt p{margin-top:18px;font-size:18px;line-height:1.5;color:rgba(245,241,232,.78)}
+.pf .dol .k{color:#957952;transition:color .6s}
+.pf .dol.on .k{color:#C3AD85}
+@media(max-width:900px){.pf .dol{align-items:flex-end}}
+.pf .cta{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;background:#C3AD85;color:#1F1F1E;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;transition:background .2s}
+.pf .cta:hover{background:#B49E73}
+.pf .cta svg,.pf .more svg{width:17px;height:17px}
+.pf .more{display:inline-flex;align-items:center;gap:8px;margin-top:22px;margin-right:22px;font-weight:600;color:#1B2330;text-decoration:none}
+.pf .more:hover{opacity:.7}
+.pf .note{margin-top:14px;font-size:14px;opacity:.55}
+.pf .fin{min-height:80vh!important;justify-content:flex-start}
+.pf .fin .txt{max-width:600px}
+.pf .fin h2{font-size:clamp(32px,4vw,58px)}
+.pf .fin .cta{margin-top:30px}
+
+/* Panel marfil: igual que en la home */
+.pf .calm{position:relative;isolation:isolate;background:transparent;color:#1B2330;margin:10px clamp(8px,1.6vw,24px)}
+.pf .calm::before{content:"";position:absolute;inset:0;z-index:-1;background:#F5F1E8;border-radius:clamp(20px,2.6vw,36px)}
+.pf .calm.g-join{margin-top:0}.pf .calm.g-cont{margin-bottom:0}
+.pf .calm.g-join::before{border-top-left-radius:0;border-top-right-radius:0}
+.pf .calm.g-cont::before{border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+a.pf-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+a.pf-btn svg{width:16px;height:16px}
+.pf-btn{padding:13px 24px;border:0;border-radius:999px;background:#C3AD85;color:#1B2330;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer;transition:background .2s}
+.pf-btn:hover{background:#d3c19d}
+.pf-btn:focus-visible,.pf-tab:focus-visible{outline:3px solid #1B2330;outline-offset:3px}
+html.rv-on .pf .calm .wrap>*{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+html.rv-on .pf .calm.rv-show .wrap>*{opacity:1;transform:none}
+.pf .calm .wrap>:nth-child(2){transition-delay:.1s!important}.pf .calm .wrap>:nth-child(3){transition-delay:.25s!important}
+/* Nav sobre marfil: mismas reglas que la home */
+html.nav-on-light .nav-logo-text,html.nav-on-light .nav-logo-geck,html.nav-on-light .nav-logo-codex{color:#6F5A3A!important}
+html.nav-on-light .nav-lang a{color:rgba(31,31,30,.6)!important}
+html.nav-on-light .nav-lang a[aria-current],html.nav-on-light .nav-lang a.active{color:#1F1F1E!important}
+html.nav-on-light .isl{background:rgba(31,31,30,.94)!important}
+html.home-fixed .nav-theme,html.home-fixed .mr-theme{display:none!important}
+@media(prefers-reduced-motion:reduce){.pf .dol .txt{opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){html.rv-on .pf .calm .wrap>*{opacity:1;transform:none;transition:none}.pf-slide,.pf-slide.on{transition:none}}
+
+/* Nosotros: paneles marfil */
+.pf .ns-wall{padding:92px 64px 84px;color:#1B2330}
+.pf .ns-wall .k{color:#1B2330;opacity:.62;margin-bottom:22px}
+.pf .ns-man .wrap{max-width:860px}
+.pf .ns-p{margin-top:18px;max-width:640px;font-size:clamp(19px,2vw,23px);line-height:1.55;color:rgba(27,35,48,.82)}
+.pf .ns-big{margin-top:46px;max-width:800px;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.12;font-size:clamp(28px,4vw,52px);color:#1B2330}
+.pf .ns-big+.ns-big{margin-top:22px;font-weight:500;opacity:.72;font-size:clamp(22px,2.8vw,36px)}
+.pf .ns-mv .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;max-width:1100px}
+.pf .ns-mv .k{margin-bottom:18px}
+.pf .ns-mv .col+.col{border-left:1px solid rgba(27,35,48,.16);padding-left:56px}
+.pf .ns-mv h2{font-size:clamp(26px,3vw,40px);color:#1B2330}
+.pf .ns-mv ul{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.pf .ns-mv li{position:relative;padding-left:22px;font-size:18px;line-height:1.5;color:rgba(27,35,48,.82)}
+.pf .ns-mv li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:3px;border-radius:2px;background:#1B2330}
+.pf .ns-eq .wrap{max-width:1180px}
+.pf .ns-eq h2{font-size:clamp(28px,3.4vw,46px);color:#1B2330}
+.pf .ns-team{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:40px}
+.pf .ns-team figure{margin:0}
+.pf .ns-team .ph{aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1px solid rgba(27,35,48,.18);background:#F5F1E8}
+.pf .ns-team img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pf .ns-team figcaption{margin-top:12px}
+.pf .ns-team b{display:block;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:18px;color:#1B2330}
+.pf .ns-team .rol{display:block;margin-top:2px;font-size:14px;color:rgba(27,35,48,.7)}
+.pf .ns-team .hizo{margin-top:10px;font-size:14px;line-height:1.45;color:rgba(27,35,48,.8)}
+.pf .ns-team .hizo span{display:block;margin-bottom:3px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(27,35,48,.55)}
+.pf .ns-eq .pf-btn{margin-top:34px}
+.pf .hero-static .ns-mapa{display:block;margin:30px auto 0;width:min(220px,48vw);height:auto;fill:none;stroke:#C3AD85;stroke-width:5;stroke-linejoin:round}
+@media(max-width:900px){
+  .pf .sec{padding:70px 22px}
+  .pf-hero{padding-top:120px!important}
+  .pf .ns-wall{padding:52px 20px 56px}
+  .pf .ns-big{margin-top:34px}
+  .pf .ns-mv .wrap{grid-template-columns:1fr;gap:34px}
+  .pf .ns-mv .col+.col{border-left:0;border-top:1px solid rgba(27,35,48,.16);padding:34px 0 0}
+  .pf .ns-team{grid-template-columns:1fr;gap:20px;margin-top:30px}
+  .pf .ns-team figure{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:start}
+  .pf .ns-team .ph{aspect-ratio:3/4}
+  .pf .ns-team figcaption{margin-top:2px}
+}
+</style>
+
+<script is:inline data-astro-rerun>
+(function(){var h=document.documentElement,t=0,pn=[].slice.call(document.querySelectorAll('.pf .calm')),mv=!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+pn.forEach(function(e){var a=e.previousElementSibling,b=e.nextElementSibling;if(a&&a.classList.contains('calm'))e.classList.add('g-join');if(b&&b.classList.contains('calm'))e.classList.add('g-cont')});
+if(mv)h.classList.add('rv-on');
+var vids=[].slice.call(document.querySelectorAll('[data-pf-video]'));
+function f(){t=0;if(!pn.length||!pn[0].isConnected){removeEventListener('scroll',r);removeEventListener('resize',r);return}var vh=innerHeight,onl=false;
+for(var i=0;i<pn.length;i++){var e=pn[i],r=e.getBoundingClientRect();
+if(mv){if(r.top<vh*.8&&r.bottom>0)e.classList.add('rv-show');else if(r.top>vh)e.classList.remove('rv-show')}
+if(r.top<=6&&r.bottom>=6)onl=true}
+h.classList.toggle('nav-on-light',onl);
+/* Los videos solo corren mientras se ven: ahorra datos y batería en teléfonos viejos */
+vids.forEach(function(v){var r=v.getBoundingClientRect(),sd=v.closest('.pf-slide'),vis=r.bottom>0&&r.top<vh&&(!sd||sd.classList.contains('on'));if(vis&&v.paused&&mv){var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(!vis&&!v.paused)v.pause()})}
+function r(){if(!t)t=requestAnimationFrame(f)}
+addEventListener('scroll',r,{passive:true});addEventListener('resize',r);f()})();
+</script>
+
+<script>
+/* Cielo de partículas, igual que la home (CaosHome.astro) pero con lo justo para
+   esta página: el titular y el mapa de Chihuahua (con Parral marcado) en el hero, y el logo de GC en el cierre.
+   Las partículas solo se ven sobre tinta; los paneles marfil las tapan. */
+function pfInit(){var root=document.querySelector('.pf');if(!root||root.dataset.pfOn)return;root.dataset.pfOn='1';var cn=navigator.connection||{},cores=navigator.hardwareConcurrency||2,mem=navigator.deviceMemory||2,touch=matchMedia('(pointer:coarse)').matches||innerWidth<800;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||cn.saveData||cores<=2&&mem<=1){root.classList.add('no-motion');return}
+var TIER=touch?(cores>=6?2200:cores>=4?1400:700):(cores>=8&&mem>=8?2200:cores>=4?1400:700);
+var vis=true,cv=document.getElementById('pf-c'),ctx=cv.getContext('2d'),W,H,dpr,NP=TIER,NA=NP,SC=[],ema=16.7,nf=0,last=0,P=[],T={},cur=-1,entrT0=0,entrDone=false,mouse={x:null,y:null};
+var secs=[].slice.call(document.querySelectorAll('.pf .sec'));
+var pin=null,logoImg=new Image(),logoOk=false;logoImg.onload=function(){logoOk=true;delete T.logo;if(K()=='logo')assign()};logoImg.src='/assets/image/logo-gc.svg';
+/* Solo el mouse empuja las partículas. Con el dedo no hay efecto: el navegador deja un
+   "mousemove" fantasma donde tocaste y la repulsión se quedaba fija ahí. */
+addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){mouse.x=e.clientX;mouse.y=e.clientY}});
+document.documentElement.addEventListener('mouseleave',function(){mouse.x=mouse.y=null});
+function size(){measure();dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);build()}
+function sample(draw,step){var o=document.createElement('canvas');o.width=W;o.height=H;var c=o.getContext('2d',{willReadFrequently:true});draw(c);
+ var d=c.getImageData(0,0,W,H).data,pts=[];for(var y=0;y<H;y+=step)for(var x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>110)pts.push([x,y]);
+ for(var i=pts.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=pts[i];pts[i]=pts[j];pts[j]=t}return pts}
+function gx(){return W>900?W*.72:W*.5}function gy(){return W>900?H*.5:H*.32}
+var bt=0,loaded=document.readyState=='complete';addEventListener('load',function(){loaded=true});
+function build(){clearTimeout(bt);bt=setTimeout(doBuild,120)}
+function doBuild(){T={};for(var i=P.length;i<NP;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,on:false,s:2});cur=-1;assign()}
+function mk(k){
+ var ls=Math.min(W>900?W*.34:W*.7,H*.7);
+ if(k=='t1'){var nar=W<700||H>W*1.2,hh=document.querySelector('.pf-hero'),md=hh&&hh.dataset.mapD;if(NP<2200)md=null;var two=md&&!nar,
+  lines=nar?['Estamos','cambiando','quién tiene','acceso a la','tecnología.']:['Estamos cambiando','quién tiene acceso','a la tecnología.'];
+  var fs=nar?Math.min(W*.17,68):Math.min(W*.085,112),mc=document.createElement('canvas').getContext('2d'),maxw=two?W*.5:W*.88;
+  function fit(f){mc.font='700 '+f+'px "Space Grotesk",sans-serif';var w=0;lines.forEach(function(l){w=Math.max(w,mc.measureText(l).width)});return w}
+  while(fs>24&&fit(fs)>maxw)fs-=2;
+  var lh=fs*1.08,n=lines.length,tx=two?W*.31:W/2,y0=(md?(nar?H*.64:H*.5):H/2-Math.max(30,H*.06))-(n-1)*lh/2;
+  var tp=sample(function(c){c.fillStyle='#fff';c.font='700 '+fs+'px "Space Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';lines.forEach(function(l,i){c.fillText(l,tx,y0+i*lh)})},Math.max(md?4:3,Math.round(fs/(md?(nar?11:13):(nar?15:17)))));
+  if(!md){pin=null;return tp}
+  /* mapa de Chihuahua: contorno denso + relleno ralo, a un lado del titular (o arriba en celular) */
+  var mw=+hh.dataset.mapW,mh=+hh.dataset.mapH,ml=nar?Math.min(W*.56,H*.3):Math.min(W*.3,H*.62),sc=ml/Math.max(mw,mh),
+   ox=(two?W*.77:W/2)-mw*sc/2,oy=(two?H*.5:H*.27)-mh*sc/2,pth=new Path2D(md);pin={x:ox+(+hh.dataset.pinX)*sc,y:oy+(+hh.dataset.pinY)*sc};
+  var mp=sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.strokeStyle='#fff';c.lineWidth=6/sc;c.lineJoin='round';c.stroke(pth);c.restore()},nar?4:6)
+   .concat(sample(function(c){c.save();c.translate(ox,oy);c.scale(sc,sc);c.fillStyle='#fff';c.fill(pth);c.restore()},Math.max(8,Math.round(ml/32))));
+  var qa=Math.min(tp.length,Math.round(NP*.7)),all=tp.slice(0,qa).concat(mp.slice(0,NP-qa));
+  for(var q=all.length-1;q>0;q--){var r=Math.random()*(q+1)|0,tt=all[q];all[q]=all[r];all[r]=tt}return all}
+ if(k=='logo'){if(!logoOk)return [];return sample(function(c){var r=logoImg.naturalWidth/logoImg.naturalHeight||1,w=ls,h=ls/r;c.drawImage(logoImg,gx()-w/2,gy()-h/2,w,h)},Math.max(3,Math.round(ls/90)))}
+ return []}
+function need(k){if(T[k]===undefined)T[k]=mk(k);return T[k]}
+function warm(){var ks=[(secs[secs.length-1].dataset.k)],i=0;(function nx(){if(i>=ks.length)return;if(document.visibilityState=='visible')need(ks[i]);i++;setTimeout(nx,180)})()}
+function K(){return secs[cur]?secs[cur].dataset.k:'0'}
+function tgt(){var k=K();if(k=='0')return need('t1');if(k=='calm')return [];return need(k)}
+function assign(){for(var q=P.length;q<NP;q++)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,tx:0,ty:0,ox:0,oy:0,on:false,s:2});var pts=tgt()||[];var fb=K()=='0'&&pts.length>0&&Math.min(NA,pts.length)<pts.length*.65;if(fb)pts=[];root.classList.toggle('txtfb',fb);var n=Math.min(NA,pts.length);
+ var ent=K()=='0'&&!entrDone;for(var i=0;i<NP;i++){var p=P[i];p.cc=null;p.tw=false;if(i<n){p.tx=pts[i][0];p.ty=pts[i][1];p.on=true;
+  if(ent){if(p.sx===undefined){p.sx=Math.random()*W;p.sy=H+40+Math.random()*H*.45;p.dur=1000+Math.random()*350}p.fx=p.sx;p.fy=p.sy;p.dly=(p.tx/W)*650+Math.random()*180;p.tw=true}p.s=K()=='0'?3.2:(K()=='logo'?2.6:3)}else{p.on=false;p.tx=Math.random()*W;p.ty=Math.random()*H}}}
+function measure(){SC=secs.map(function(s){var r=s.getBoundingClientRect();return r.top+scrollY+r.height/2})}
+function active(){var best=0,bd=1e9,vc=scrollY+H/2;for(var i=0;i<SC.length;i++){var d=Math.abs(SC[i]-vc);if(d<bd){bd=d;best=i}}return {i:best,d:bd}}
+var order=0,cm=0,po=0,wasK0=true;
+function off(){root.classList.add('no-motion');vis=false;cv.style.display='none'}
+function frame(now){if(!cv.isConnected){clearInterval(mi);return}if(!vis){last=0;requestAnimationFrame(frame);return}
+ if(last){var dt=now-last;ema+=(Math.min(dt,100)-ema)*.08;if(++nf%30==0&&ema>22){if(NA>160){NA=Math.round(NA*.7);assign()}else if(ema>30){off();return}}}last=now;
+ var a=active();
+ if(a.i!==cur){cur=a.i;assign()}
+ var kk=K();var o=kk=='0'?1:(kk=='calm'?0:Math.max(0,Math.min(1,(H*.52-a.d)/(H*.26))));o=o*o*(3-2*o);order+=(o-order)*.12;
+ secs.forEach(function(s,i){if(s.classList.contains('dol'))s.classList.toggle('on',i==cur&&order>.55)});
+ if(!entrT0&&loaded&&K()=='0'&&T.t1&&T.t1.length&&document.visibilityState=='visible'){entrT0=now;setTimeout(function(){entrDone=true},3800);setTimeout(warm,4600)}
+ var fo=Math.max(0,Math.min(1,(root.getBoundingClientRect().bottom-H*.6)/(H*.4)));if(fo!==cv._fo){cv._fo=fo;cv.style.opacity=fo}
+ var k0=K()=='0';if(k0!==wasK0){var dlt=k0?scrollY:po;for(var q2=0;q2<NA;q2++){P[q2].y+=dlt;if(P[q2].fy!==undefined)P[q2].fy+=dlt}po=0;wasK0=k0}
+ po=k0?-scrollY:0;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(0,po);
+ var A=K()=='0'?0:(1-order)*95,mx=mouse.x,my=mouse.y;
+ cm+=((K()=='0'?Math.min(1,scrollY/(H*.45)):1)-cm)*.2;var base='rgb('+Math.round(245+(195-245)*cm)+','+Math.round(241+(173-241)*cm)+','+Math.round(232+(133-232)*cm)+')';ctx.fillStyle=base;
+ var KS=.1,lim=(kk=='calm'&&order<.05)?Math.min(NA,500):NA,t1=now/2600,t2=now/3100,AA=A*A;
+ for(var i=0;i<lim;i++){var p=P[i];
+  if(!p.on){p.x+=Math.sin(i+t1)*.35;p.y+=Math.cos(i*1.3+t2)*.3;continue}
+  ctx.globalAlpha=1;
+  if(p.tw){if(!entrT0){continue}var u=(now-entrT0-p.dly)/p.dur;if(u<=0){continue}if(u>=1){u=1;p.tw=false;p.vx=p.vy=0;p.ox=p.oy=0}var e=1-Math.pow(1-u,3);p.x=p.fx+(p.tx-p.fx)*e;p.y=p.fy+(p.ty-p.fy)*e;ctx.fillRect(p.x,p.y,p.s,p.s);continue}
+  p.ox+=(Math.random()-.5)*7;p.oy+=(Math.random()-.5)*7;var m2=p.ox*p.ox+p.oy*p.oy;if(m2>AA){var k=A/(Math.sqrt(m2)||1);p.ox*=k*.92+.08;p.oy*=k*.92+.08;if(A<.5){p.ox*=.7;p.oy*=.7}}
+  var ax=0,ay=0;
+  if(mx!==null){var dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<13000){var f=(1-dd/13000)*8,mm=Math.sqrt(dd)||1;ax+=dx/mm*f;ay+=dy/mm*f}}
+  p.vx=(p.vx+ax)*.83;p.vy=(p.vy+ay)*.83;p.x+=(p.tx+p.ox-p.x)*KS+p.vx;p.y+=(p.ty+p.oy-p.y)*KS+p.vy;ctx.fillRect(p.x,p.y,p.s,p.s)}
+ if(kk=='0'&&pin&&entrT0){var pa=Math.max(0,Math.min(1,(now-entrT0-2200)/800));if(pa>0){var pr=5+2.5*Math.sin(now/380);ctx.fillStyle='#C3AD85';ctx.globalAlpha=pa*.32;ctx.beginPath();ctx.arc(pin.x,pin.y,pr*2.6,0,6.283);ctx.fill();ctx.globalAlpha=pa;ctx.beginPath();ctx.arc(pin.x,pin.y,5,0,6.283);ctx.fill();ctx.font='600 15px "Space Grotesk",sans-serif';var lw=ctx.measureText('Parral').width;ctx.globalAlpha=pa*.9;ctx.fillStyle='#1F1F1E';ctx.fillRect(pin.x+11,pin.y-12,lw+14,24);ctx.globalAlpha=pa;ctx.fillStyle='#F5F1E8';ctx.fillText('Parral',pin.x+18,pin.y+5);ctx.globalAlpha=1}}
+ ctx.restore();ctx.globalAlpha=1;requestAnimationFrame(frame)}
+new IntersectionObserver(function(e){vis=e[0].isIntersecting;cv.style.visibility=vis?'visible':'hidden'},{threshold:0}).observe(root);
+var lw=innerWidth,lh=innerHeight;size();addEventListener('resize',function(){if(innerWidth!==lw||Math.abs(innerHeight-lh)>lh*.25){lw=innerWidth;lh=innerHeight;size()}});var mi=setInterval(measure,1500);addEventListener('load',measure);
+if(document.fonts)document.fonts.ready.then(function(){delete T.t1;if(K()=='0')assign()});
+requestAnimationFrame(frame);
+}
+/* ClientRouter: el script solo se carga una vez, así que se arranca en cada visita */
+document.addEventListener('astro:page-load',pfInit);
+</script>

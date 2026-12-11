@@ -5,6 +5,7 @@ import MisionVision from '@/components/abaut/MisionVision.jsx';
 import Techstack from '@/components/abaut/Techstack.jsx';
 import Team from '@/components/abaut/Team.jsx';
 import Python from '@/components/abaut/python.jsx';
+import NosotrosCaos from '@/components/nosotros/NosotrosCaos.astro';
 import { SITE_URL } from '@/data/seo';
 import { PAGE_META } from '@/i18n/seo-meta';
 import { localizedUrl } from '@/i18n/routes';
@@ -60,20 +61,29 @@ const people = TEAM.filter((m) => m.name).map((m) => ({
   lang={lang}
   pageKey="about"
 >
+  {/* ESPAÑOL: Nosotros nuevo (manifiesto, misión y visión, equipo y mapa de
+      Chihuahua en partículas). EN/PT siguen con el anterior hasta traducirlo,
+      igual que la home y el portafolio. */}
+  {lang === 'es' && <NosotrosCaos />}
+
+  {lang !== 'es' && (
   <div class="components-container">
     <Abouthero client:visible lang={lang} />
     <MisionVision client:visible lang={lang} />
     <Team client:visible lang={lang} />
     <Techstack client:visible lang={lang} />
   </div>
+  )}
 
   <!-- Aqui vivia Processtimeline ("Como trabajamos"). Se retiro de ESTA pagina
        por decision del usuario: Nosotros trata de QUIENES son, no de como
        trabajan. El componente NO se borro porque la home lo sigue montando
        (ver Home.astro) — borrarlo rompe la portada. -->
+  {lang !== 'es' && (
   <div class="dos">
     <Python client:visible />
   </div>
+  )}
 </Layout>
 
 <style>
